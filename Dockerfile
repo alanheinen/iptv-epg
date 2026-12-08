@@ -2,7 +2,14 @@
 # all from scripts/serve.py. Standard library only, so no pip layer.
 #
 # Base pinned by tag and digest; bump both together.
-FROM python:3.12.15-slim-trixie@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+FROM python:3.12.15-slim-trixie@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
+
+# Debian security updates published since the base image was built (openssl,
+# zlib, zstd, apt as of 2026-12-07): the python base lags Debian, so a rebuild
+# alone does not pick them up.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 
 # COUNTRIES: iptv-org playlist prefixes to build, e.g. us,ca,uk.
 ENV PYTHONDONTWRITEBYTECODE=1 \
